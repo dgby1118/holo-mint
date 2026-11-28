@@ -44,12 +44,12 @@ export function createDuel(dialog: HTMLDialogElement, deps: Deps) {
     slot.querySelector('.ed')!.textContent = edition(card);
   };
 
-  async function show(a: string, b: string) {
+  async function show(a: string, b: string, day?: string) {
     const id = ++run;
     names = [a, b];
     reset();
     if (!dialog.open) dialog.showModal();
-    const cards = [rollCard(a), rollCard(b)] as const;
+    const cards = [rollCard(a, day), rollCard(b, day)] as const;
     slots.forEach((s, i) => { s.querySelector('b')!.textContent = names[i]!; });
     verdict.textContent = '포장을 뜯는 중…';
 

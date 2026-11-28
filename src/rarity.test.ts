@@ -51,3 +51,16 @@ test('duels: tier first, then the lower edition, and a name cannot beat itself',
   expect(compareCards(lo, other)).toBe(lo.edition < other.edition ? 1 : -1);
   expect(compareCards(lo, rollCard(`duel-${cards.indexOf(lo)}`))).toBe(0);
 });
+
+test('daily fortune: same name and day repeat, different days reshuffle', () => {
+  const a = rollCard('Holographic', '2026-11-29');
+  expect(rollCard('  holographic ', '2026-11-29')).toEqual(a);
+  // Over a month of days the same name must not be stuck on one card.
+  const days = Array.from({ length: 30 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`);
+  const seeds = new Set(days.map((d) => rollCard('Holographic', d).seed));
+  expect(seeds.size).toBe(30);
+  const editions = new Set(days.map((d) => rollCard('Holographic', d).edition));
+  expect(editions.size).toBeGreaterThan(20);
+  // The name-only roll is unchanged (used by the reel and older links).
+  expect(rollCard('Holographic').seed).not.toBe(a.seed);
+});

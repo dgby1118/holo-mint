@@ -6,6 +6,7 @@ import { isMuted, setMuted } from './audio';
 import { gyroNeedsPermission, gyroSupported, startGyro } from './gyro';
 import { download, exportPng, exportVideo, renderStillUrl, videoSupported } from './export';
 import { createDuel } from './duel';
+import { dayLabel, dayStamp, isDayKey, todayKey } from './day';
 
 interface CardState { brand: string; title: string; tagline: string; mark: string }
 
@@ -39,6 +40,17 @@ const tierStyle = (el: HTMLElement, id: TierId) => {
 };
 const serialText = (card: Card) => (card.tier.id === 'mythic' ? 'NO. 1 / 1' : `NO. ${pad(card.edition)} / 999`);
 
+/**
+ * The fortune's day. It follows today unless a shared link pins another date
+ * (#…&d=YYYY-MM-DD), so a friend opening a link sees the card the sender got.
+ */
+function readDay(): string {
+  const d = new URLSearchParams(location.hash.slice(1)).get('d');
+  return isDayKey(d) ? d : todayKey();
+}
+let day = readDay();
+const pinned = () => day !== todayKey();
+
 /** Card text lives in the URL hash, so a card can be shared as a link. */
 function readHash(): CardState {
   const p = new URLSearchParams(location.hash.slice(1));
@@ -51,7 +63,13 @@ function readHash(): CardState {
 }
 function writeHash(s: CardState) {
   const p = new URLSearchParams({ b: s.brand, t: s.title, l: s.tagline, m: s.mark });
+  if (pinned()) p.set('d', day);
   history.replaceState(null, '', `#${p}`);
+}
+/** Shareable link that always pins the day, so it shows this exact card later too. */
+function shareLink(s: CardState, extra: Record<string, string> = {}) {
+  const p = new URLSearchParams({ b: s.brand, t: s.title, l: s.tagline, m: s.mark, d: day, ...extra });
+  return `${location.origin}${location.pathname}#${p}`;
 }
 function readForm(): CardState {
   const d = new FormData(form);
@@ -65,12 +83,12 @@ function fillForm(s: CardState) {
 }
 const toText = (s: CardState, card: Card): CardText => ({
   brand: s.brand, title: s.title, tagline: s.tagline,
-  edition: card.tier.id === 'mythic' ? 'One of one' : `Edition ${pad(card.edition)}`,
+  edition: card.tier.id === 'mythic' ? `${dayStamp(day)} · One of one` : `${dayStamp(day)} · No. ${pad(card.edition)}`,
   mark: s.mark,
 });
 
 // --- Collection (per browser) ---------------------------------------------------
-interface Pull { name: string; tier: TierId }
+interface Pull { name: string; tier: TierId; day?: string }
 const DEX_KEY = 'holo-mint:dex';
 function loadDex(): Pull[] {
   try { return JSON.parse(localStorage.getItem(DEX_KEY) ?? '[]') as Pull[]; } catch { return []; }
@@ -86,9 +104,15 @@ function renderDex() {
     const label = document.createElement('span');
     label.textContent = pull.name || '(이름 없음)';
     btn.append(label);
-    btn.title = `${TIERS.find((t) => t.id === pull.tier)!.label} — 다시 보기`;
+    const when = pull.day ? dayLabel(pull.day) : '';
+    btn.title = `${when} ${TIERS.find((t) => t.id === pull.tier)!.fortune} — 다시 보기`.trim();
     tierStyle(btn, pull.tier);
-    btn.addEventListener('click', () => { state = { ...state, title: pull.name }; fillForm(state); apply(); });
+    btn.addEventListener('click', () => {
+      state = { ...state, title: pull.name };
+      day = pull.day && isDayKey(pull.day) ? pull.day : todayKey();
+      fillForm(state);
+      apply();
+    });
     li.append(btn);
     return li;
   }));
@@ -99,7 +123,7 @@ function renderDex() {
 }
 function record(name: string, card: Card) {
   const key = normalizeName(name);
-  dex = [{ name: name.trim(), tier: card.tier.id }, ...dex.filter((p) => normalizeName(p.name) !== key)];
+  dex = [{ name: name.trim(), tier: card.tier.id, day }, ...dex.filter((p) => !(normalizeName(p.name) === key && p.day === day))];
   saveDex();
   renderDex();
 }
@@ -114,7 +138,7 @@ $('#oddsList').replaceChildren(...[...TIERS].reverse().map((tier) => {
 
 // --- WebGPU card: the vgpu example renderer -------------------------------------
 let state = readHash();
-let card = rollCard(state.title);
+let card = rollCard(state.title, day);
 fillForm(state);
 
 const renderer = createRenderer(canvas, { attract: true });
@@ -175,7 +199,8 @@ if (import.meta.hot) import.meta.hot.dispose(teardown);
 let queued = 0;
 let mask: Uint8Array<ArrayBuffer> | undefined;
 function apply() {
-  card = rollCard(state.title);
+  card = rollCard(state.title, day);
+  syncDay();
   opening.setCard(card);
   cancelAnimationFrame(queued);
   queued = requestAnimationFrame(() => {
@@ -186,13 +211,14 @@ function apply() {
 }
 const fontsLoaded = fontsReady().then(apply);
 
-form.addEventListener('input', () => { state = readForm(); apply(); });
+form.addEventListener('input', () => { state = readForm(); day = todayKey(); apply(); });
 form.addEventListener('submit', (e) => { e.preventDefault(); opening.open(); });
 
 $('#chips').addEventListener('click', (e) => {
   const btn = (e.target as Element).closest('button');
   if (!btn) return;
   state = { ...state, tagline: btn.textContent ?? '' };
+  day = todayKey();
   fillForm(state);
   apply();
 });
@@ -209,6 +235,7 @@ $('#random').addEventListener('click', () => {
   let name = state.title;
   while (normalizeName(name) === normalizeName(state.title)) name = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)]!;
   state = { ...state, title: name };
+  day = todayKey();
   fillForm(state);
   apply();
 });
@@ -226,8 +253,8 @@ function say(msg: string) {
 $('#share').addEventListener('click', async () => {
   writeHash(state);
   try {
-    await navigator.clipboard.writeText(location.href);
-    say('링크를 복사했어요 — 받는 사람도 같은 운세 카드를 뽑게 됩니다');
+    await navigator.clipboard.writeText(shareLink(state));
+    say(`링크 복사 완료 — 친구도 ${dayLabel(day)}의 이 카드를 봐요`);
   } catch {
     say('주소창의 링크를 복사해 공유하세요');
   }
@@ -262,7 +289,7 @@ if (gyroSupported()) {
 }
 
 // --- Export: PNG + MP4 --------------------------------------------------------------
-const fileBase = () => `holo-mint-${(state.title.trim() || 'card').replace(/[\\/:*?"<>|\s]+/g, '-')}-${card.tier.id}`;
+const fileBase = () => `holo-mint-${day}-${(state.title.trim() || 'card').replace(/[\\/:*?"<>|\s]+/g, '-')}-${card.tier.id}`;
 const savePng = $<HTMLButtonElement>('#savePng');
 const saveVideo = $<HTMLButtonElement>('#saveVideo');
 let exporting = false;
@@ -298,10 +325,7 @@ saveVideo.addEventListener('click', () => void runExport(saveVideo, '영상 저�
 }));
 
 // --- Duel ---------------------------------------------------------------------------
-const duelLink = (a: string, b: string) => {
-  const p = new URLSearchParams({ b: state.brand, t: a, l: state.tagline, m: state.mark, vs: b });
-  return `${location.origin}${location.pathname}#${p}`;
-};
+const duelLink = (a: string, b: string) => shareLink({ ...state, title: a }, { vs: b });
 const duel = createDuel($<HTMLDialogElement>('#duel'), {
   async still(name, rolled) {
     const gpu = renderer.context;
@@ -321,7 +345,7 @@ const duel = createDuel($<HTMLDialogElement>('#duel'), {
 const startDuel = async (rival: string) => {
   await renderer.ready;
   await fontsLoaded;
-  void duel.show(state.title, rival).catch((error: unknown) => console.error('Duel failed:', error));
+  void duel.show(state.title, rival, day).catch((error: unknown) => console.error('Duel failed:', error));
 };
 $<HTMLFormElement>('#duelForm').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -338,9 +362,33 @@ $<HTMLFormElement>('#duelForm').addEventListener('submit', (e) => {
 const sharedRival = new URLSearchParams(location.hash.slice(1)).get('vs');
 if (sharedRival) void startDuel(sharedRival);
 
+// --- Day: label, past-date view, midnight rollover ------------------------------------
+const todayEl = $<HTMLParagraphElement>('#today');
+const pastEl = $<HTMLDivElement>('#past');
+function syncDay() {
+  todayEl.textContent = pinned() ? `${dayLabel(day)}의 운세` : `${dayLabel(day)} · 오늘의 운세`;
+  pastEl.hidden = !pinned();
+  $('#pastText').textContent = `공유받은 ${dayLabel(day)}의 운세를 보고 있어요`;
+}
+$('#backToday').addEventListener('click', () => { day = todayKey(); apply(); });
+// When the page stays open past midnight (Korea time), today's view moves on to the new day.
+let followedDay = todayKey();
+const checkMidnight = () => {
+  const now = todayKey();
+  if (now === followedDay) return;
+  const wasFollowing = day === followedDay;
+  followedDay = now;
+  if (wasFollowing) { day = now; apply(); say('자정이 지나 새로운 오늘의 운세가 준비됐어요'); }
+  else syncDay();
+};
+setInterval(checkMidnight, 30_000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkMidnight(); });
+syncDay();
+
 addEventListener('hashchange', () => {
   const rival = new URLSearchParams(location.hash.slice(1)).get('vs');
   state = readHash();
+  day = readDay();
   fillForm(state);
   apply();
   if (rival) void startDuel(rival);

@@ -72,9 +72,12 @@ const DEFAULT_PHASE: [number, number, number] = [0.05, 0.38, 0.63];
 const range = (r: () => number, lo: number, hi: number) => lo + (hi - lo) * r();
 const pick = <T>(r: () => number, items: readonly T[]) => items[Math.floor(r() * items.length)]!;
 
-/** The name alone decides the card: same name, same card, on every device. */
-export function rollCard(name: string): Card {
-  const seed = hash(normalizeName(name));
+/**
+ * The name (and, for the daily fortune, the day) decides the card: same name on the
+ * same day gives the same card on every device. Without a day it is the name alone.
+ */
+export function rollCard(name: string, day?: string): Card {
+  const seed = hash(day ? `${normalizeName(name)}|${day}` : normalizeName(name));
   const r = prng(seed);
   const roll = r();
   let acc = 0;

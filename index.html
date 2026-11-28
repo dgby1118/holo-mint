@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Holo Mint — 오늘의 운세 카드</title>
-  <meta name="description" content="카드 한 장으로 보는 오늘의 운세. 이름을 넣고 홀로그램 카드를 뜯어 당신의 운을 테스트해보세요." />
+  <meta name="description" content="카드 한 장으로 보는 오늘의 운세. 이름을 넣고 홀로그램 카드를 뜯어 당신의 운을 테스트해보세요. 운세는 매일 바뀝니다." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Holo Mint — 카드 한 장으로 보는 오늘의 운세" />
   <meta property="og:description" content="이름을 넣고 오늘의 카드를 뜯어 보세요. 0.5%만 만나는 전설의 운은 누구일까요?" />
@@ -34,7 +34,12 @@
       <header>
         <p class="eyebrow">Fortune card · WebGPU</p>
         <h1>카드 한 장으로 보는<br />오늘의 운세</h1>
-        <p class="lede">이름을 넣고 카드를 뜯어 당신의 운을 테스트해보세요. 소소한 행운부터 0.5%만 만나는 <b>전설의 운</b>까지, 다섯 가지 운이 기다립니다.</p>
+        <p class="lede">이름을 넣고 카드를 뜯어 당신의 운을 테스트해보세요. 소소한 행운부터 0.5%만 만나는 <b>전설의 운</b>까지, 다섯 가지 운이 기다립니다. 운세는 매일 자정(한국 시간)에 새로 바뀌어요.</p>
+        <p class="today" id="today"></p>
+        <div class="past" id="past" hidden>
+          <span id="pastText"></span>
+          <button type="button" id="backToday">오늘의 운세 보기</button>
+        </div>
       </header>
 
       <form id="form" autocomplete="off">
