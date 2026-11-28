@@ -40,7 +40,7 @@ export function createDuel(dialog: HTMLDialogElement, deps: Deps) {
     slot.querySelector('img')!.src = url;
     slot.querySelector('img')!.alt = `${name}: ${card.tier.label}`;
     slot.querySelector('b')!.textContent = name;
-    slot.querySelector('.tier')!.textContent = `${card.tier.label} · ${pct(card.tier.odds)}`;
+    slot.querySelector('.tier')!.textContent = `${card.tier.fortune} · ${card.tier.label} ${pct(card.tier.odds)}`;
     slot.querySelector('.ed')!.textContent = edition(card);
   };
 
@@ -76,14 +76,14 @@ export function createDuel(dialog: HTMLDialogElement, deps: Deps) {
 
     const result = compareCards(cards[0], cards[1]);
     if (result === 0) {
-      verdict.textContent = '무승부 — 같은 이름은 같은 카드예요';
+      verdict.textContent = '무승부 — 같은 이름은 같은 운이에요';
       verdict.classList.add('draw');
     } else {
       const winner = result === 1 ? 0 : 1;
       slots[winner]!.classList.add('win');
       slots[1 - winner]!.classList.add('lose');
-      const why = cards[0].tier.rank === cards[1].tier.rank ? '같은 등급, 더 앞선 에디션 번호' : '더 높은 등급';
-      verdict.textContent = `${names[winner]} 승리! (${why})`;
+      const why = cards[0].tier.rank === cards[1].tier.rank ? '같은 운, 더 앞선 에디션 번호' : `${cards[winner]!.tier.fortune}`;
+      verdict.textContent = `${names[winner]}의 운이 더 좋아요! (${why})`;
       verdict.style.setProperty('--tier', cards[winner]!.tier.color);
       verdict.classList.add('done');
     }

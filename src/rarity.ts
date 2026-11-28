@@ -7,17 +7,19 @@ export interface Tier {
   rank: number;
   label: string;
   ko: string;
+  /** The kind of luck this tier reads as ("today's fortune" framing). */
+  fortune: string;
   odds: number;      // probability, 0..1
   color: string;     // CSS colour for badges
   glow: [number, number, number];
 }
 
 export const TIERS: readonly Tier[] = [
-  { id: 'common', rank: 0, label: 'Common', ko: '커먼', odds: 0.6, color: '#b9bec6', glow: [0.72, 0.76, 0.82] },
-  { id: 'rare', rank: 1, label: 'Rare', ko: '레어', odds: 0.25, color: '#6fb4ff', glow: [0.3, 0.62, 1.0] },
-  { id: 'epic', rank: 2, label: 'Epic', ko: '에픽', odds: 0.1, color: '#c48bff', glow: [0.72, 0.45, 1.0] },
-  { id: 'legendary', rank: 3, label: 'Legendary', ko: '레전더리', odds: 0.045, color: '#ffc457', glow: [1.0, 0.72, 0.28] },
-  { id: 'mythic', rank: 4, label: '1 of 1', ko: '원 오브 원', odds: 0.005, color: '#ff8ad8', glow: [1.0, 0.55, 0.85] },
+  { id: 'common', rank: 0, label: 'Common', ko: '커먼', fortune: '소소한 행운', odds: 0.6, color: '#b9bec6', glow: [0.72, 0.76, 0.82] },
+  { id: 'rare', rank: 1, label: 'Rare', ko: '레어', fortune: '좋은 일이 생길 운', odds: 0.25, color: '#6fb4ff', glow: [0.3, 0.62, 1.0] },
+  { id: 'epic', rank: 2, label: 'Epic', ko: '에픽', fortune: '기대 이상의 하루', odds: 0.1, color: '#c48bff', glow: [0.72, 0.45, 1.0] },
+  { id: 'legendary', rank: 3, label: 'Legendary', ko: '레전더리', fortune: '대박 운', odds: 0.045, color: '#ffc457', glow: [1.0, 0.72, 0.28] },
+  { id: 'mythic', rank: 4, label: '1 of 1', ko: '원 오브 원', fortune: '전설의 운', odds: 0.005, color: '#ff8ad8', glow: [1.0, 0.55, 0.85] },
 ];
 
 export interface Card {

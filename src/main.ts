@@ -94,8 +94,8 @@ function renderDex() {
   }));
   const best = dex.reduce((top, p) => Math.max(top, TIERS.findIndex((t) => t.id === p.tier)), -1);
   $('#dexStats').textContent = dex.length
-    ? `${dex.length}장 · 최고 ${TIERS[best]!.ko}`
-    : '아직 개봉한 카드가 없어요';
+    ? `${dex.length}장 · 최고 ${TIERS[best]!.fortune}`
+    : '아직 뽑은 카드가 없어요';
 }
 function record(name: string, card: Card) {
   const key = normalizeName(name);
@@ -108,7 +108,7 @@ $('#oddsList').replaceChildren(...[...TIERS].reverse().map((tier) => {
   const li = document.createElement('li');
   li.style.setProperty('--tier', tier.color);
   li.innerHTML = `<span></span><span>${(tier.odds * 100).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}%</span>`;
-  li.firstElementChild!.textContent = `${tier.label} · ${tier.ko}`;
+  li.firstElementChild!.textContent = `${tier.fortune} · ${tier.label}`;
   return li;
 }));
 
@@ -137,7 +137,7 @@ const opening = createOpening(canvas, renderer, {
   onPhase(phase) {
     if (!status.classList.contains('err')) hint.textContent = HINTS[phase];
     const isOpen = phase === 'open';
-    openBtn.textContent = isOpen ? '다시 포장하기' : '개봉하기';
+    openBtn.textContent = isOpen ? '다시 포장하기' : '운세 보기';
     openBtn.dataset.state = isOpen ? 'open' : 'sealed';
     openBtn.disabled = phase === 'opening';
     if (!isOpen) {
@@ -150,13 +150,13 @@ const opening = createOpening(canvas, renderer, {
     const tier = revealed.tier;
     tierStyle(badge, tier.id);
     badge.innerHTML = '<span></span><i></i>';
-    badge.querySelector('span')!.textContent = tier.label;
-    badge.querySelector('i')!.textContent = `${(tier.odds * 100).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}%`;
+    badge.querySelector('span')!.textContent = tier.fortune;
+    badge.querySelector('i')!.textContent = `${tier.label} · ${(tier.odds * 100).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}%`;
     badge.classList.add('show');
     serial.textContent = serialText(revealed);
     tierStyle(result, tier.id);
     $('#resultTier').innerHTML = '';
-    $('#resultTier').append(tier.label, Object.assign(document.createElement('small'), { textContent: tier.ko }));
+    $('#resultTier').append(tier.fortune, Object.assign(document.createElement('small'), { textContent: tier.label }));
     $('#resultMaterial').textContent = MATERIAL_KO[revealed.material] ?? revealed.material;
     $('#resultShape').textContent = SHAPE_KO[revealed.shape];
     $('#resultEdition').textContent = serialText(revealed).replace('NO. ', '');
@@ -227,7 +227,7 @@ $('#share').addEventListener('click', async () => {
   writeHash(state);
   try {
     await navigator.clipboard.writeText(location.href);
-    say('링크를 복사했어요 — 받는 사람도 같은 카드를 개봉하게 됩니다');
+    say('링크를 복사했어요 — 받는 사람도 같은 운세 카드를 뽑게 됩니다');
   } catch {
     say('주소창의 링크를 복사해 공유하세요');
   }

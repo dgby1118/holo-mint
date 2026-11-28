@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Holo Mint</title>
-  <meta name="description" content="이름이 곧 뽑기권. WebGPU로 빛을 계산하는 홀로그래픽 카드를 개봉해 보세요." />
+  <title>Holo Mint — 오늘의 운세 카드</title>
+  <meta name="description" content="카드 한 장으로 보는 오늘의 운세. 이름을 넣고 홀로그램 카드를 뜯어 당신의 운을 테스트해보세요." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Holo Mint — 이름이 곧 뽑기권" />
-  <meta property="og:description" content="이름을 넣고 포장을 찢어 보세요. 0.5% 확률의 원 오브 원은 누구 이름일까요?" />
+  <meta property="og:title" content="Holo Mint — 카드 한 장으로 보는 오늘의 운세" />
+  <meta property="og:description" content="이름을 넣고 오늘의 카드를 뜯어 보세요. 0.5%만 만나는 전설의 운은 누구일까요?" />
   <meta name="twitter:card" content="summary" />
   <meta name="theme-color" content="#090a0c" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,7 +19,7 @@
 <body>
   <main class="app">
     <section class="stage">
-      <canvas id="card" tabindex="0" aria-label="봉인된 홀로그래픽 카드. 아래로 드래그하거나 Enter 키로 개봉합니다."></canvas>
+      <canvas id="card" tabindex="0" aria-label="봉인된 오늘의 운세 카드. 아래로 드래그하거나 Enter 키로 뜯습니다."></canvas>
       <div class="badge" id="badge" aria-live="polite"></div>
       <p class="hint" id="hint">DRAG DOWN TO TEAR ↓</p>
       <div class="corner tl">HOLO/MINT</div>
@@ -32,14 +32,14 @@
 
     <aside class="panel">
       <header>
-        <p class="eyebrow">Edition generator · WebGPU</p>
-        <h1>이름이 곧<br />뽑기권</h1>
-        <p class="lede">이름을 넣고 포장을 찢어 보세요. 같은 이름은 어느 기기에서든 같은 카드가 나옵니다. 0.5% 확률의 <b>원 오브 원</b>은 누구 이름일까요?</p>
+        <p class="eyebrow">Fortune card · WebGPU</p>
+        <h1>카드 한 장으로 보는<br />오늘의 운세</h1>
+        <p class="lede">이름을 넣고 카드를 뜯어 당신의 운을 테스트해보세요. 소소한 행운부터 0.5%만 만나는 <b>전설의 운</b>까지, 다섯 가지 운이 기다립니다.</p>
       </header>
 
       <form id="form" autocomplete="off">
         <label>
-          <span>이름 <em>Title · 등급을 결정</em></span>
+          <span>이름 <em>Title · 운을 결정</em></span>
           <input name="title" maxlength="28" enterkeyhint="go" />
         </label>
         <label>
@@ -65,7 +65,7 @@
       </form>
 
       <div class="actions">
-        <button type="button" class="solid" id="open">개봉하기</button>
+        <button type="button" class="solid" id="open">운세 보기</button>
         <div class="row">
           <button type="button" class="ghost" id="random">랜덤 이름</button>
           <button type="button" class="ghost" id="share">링크 복사</button>
@@ -87,8 +87,8 @@
 
       <section class="duel-entry">
         <div class="dex-head">
-          <h2>듀얼</h2>
-          <span>등급이 높으면 승리, 같으면 앞 번호가 승리</span>
+          <h2>운 대결</h2>
+          <span>운이 좋으면 승리, 같으면 앞 번호가 승리</span>
         </div>
         <form id="duelForm" class="row" autocomplete="off">
           <input name="rival" maxlength="28" placeholder="상대 이름 (비우면 랜덤)" aria-label="상대 이름" />
@@ -97,14 +97,14 @@
       </section>
 
       <details class="odds">
-        <summary>등급 확률</summary>
+        <summary>운세별 확률</summary>
         <ul id="oddsList"></ul>
       </details>
 
       <section class="dex">
         <div class="dex-head">
-          <h2>내 도감</h2>
-          <span id="dexStats">아직 개봉한 카드가 없어요</span>
+          <h2>내 운세 기록</h2>
+          <span id="dexStats">아직 뽑은 카드가 없어요</span>
         </div>
         <ul id="dexList"></ul>
       </section>
@@ -118,7 +118,7 @@
 
   <dialog class="duel" id="duel" aria-labelledby="duelTitle">
     <p class="eyebrow">Duel</p>
-    <h2 id="duelTitle">누구의 이름이 더 빛날까?</h2>
+    <h2 id="duelTitle">누구의 운이 더 좋을까?</h2>
     <div class="duel-grid">
       <figure class="slot" id="slotA">
         <div class="frame"><div class="pack"></div><img alt="" /></div>

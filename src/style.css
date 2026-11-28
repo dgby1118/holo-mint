@@ -166,3 +166,8 @@ footer a { color: var(--muted); }
   .corner.tl { transition: opacity .3s; }
   .stage:has(.badge.show) .corner.tl { opacity: 0; }
 }
+
+/* Very narrow phones: keep only the fortune in the stage badge; the tier and odds stay in the result panel. */
+@media (max-width: 380px) {
+  .badge i { display: none; }
+}
